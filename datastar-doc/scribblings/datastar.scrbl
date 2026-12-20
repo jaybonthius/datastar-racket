@@ -29,3 +29,4 @@ This reference is organized into three parts:
 @include-section["http.scrbl"]
 @include-section["sugar.scrbl"]
 @include-section["testing.scrbl"]
+@include-section["changelog.scrbl"]
