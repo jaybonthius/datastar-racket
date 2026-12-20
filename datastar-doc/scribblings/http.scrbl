@@ -317,6 +317,7 @@ These helpers build regular HTTP responses for Datastar backend actions without 
                                      [#:mode mode element-patch-mode/c]
                                      [#:namespace namespace element-namespace/c]
                                      [#:use-view-transitions? use-view-transitions? boolean? #f]
+                                     [#:view-transition-selector view-transition-selector string?]
                                      [#:status status exact-positive-integer? 200]
                                      [#:headers headers (hash/c string? string?)])
          response?]{
@@ -329,9 +330,10 @@ Optional Datastar headers:
   @item{@tt{datastar-mode}}
   @item{@tt{datastar-namespace}}
   @item{@tt{datastar-use-view-transition}}
+  @item{@tt{datastar-view-transition-selector}}
 ]
 
-Serializer behavior matches SSE omission defaults: @tt{datastar-mode} is omitted for @racket['outer], @tt{datastar-namespace} is omitted for @racket['html], and @tt{datastar-use-view-transition} is omitted for @racket[#f].
+Serializer behavior matches SSE omission defaults: @tt{datastar-mode} is omitted for @racket['outer], @tt{datastar-namespace} is omitted for @racket['html], @tt{datastar-use-view-transition} is omitted for @racket[#f], and @tt{datastar-view-transition-selector} is omitted unless view transitions are enabled and a non-empty selector is provided.
 }
 
 @defproc[(response/datastar-elements/xexprs [xexpr-or-xexprs (or/c xexpr/c (listof xexpr/c))]
@@ -339,6 +341,7 @@ Serializer behavior matches SSE omission defaults: @tt{datastar-mode} is omitted
                                             [#:mode mode element-patch-mode/c]
                                             [#:namespace namespace element-namespace/c]
                                             [#:use-view-transitions? use-view-transitions? boolean? #f]
+                                            [#:view-transition-selector view-transition-selector string?]
                                             [#:status status exact-positive-integer? 200]
                                             [#:headers headers (hash/c string? string?)])
          response?]{

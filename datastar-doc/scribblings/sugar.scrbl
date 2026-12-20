@@ -3,7 +3,8 @@
 @(require (for-label datastar
                      datastar/sugar
                      racket/base
-                     racket/contract)
+                     racket/contract
+                     racket/string)
           "datastar.rkt")
 
 @title[#:tag "sugar"]{Sugar}
@@ -34,7 +35,7 @@ With sugar:
 ]
 
 @defthing[datastar-version string?]{
-The Datastar version string (e.g., @racket["v1.0.2"]).
+The Datastar version string (e.g., @racket["v1.0.5"]).
 }
 
 @defthing[datastar-cdn-url string?]{
@@ -47,6 +48,14 @@ URL for the Datastar JavaScript bundle on the jsDelivr CDN, derived from @racket
 
 @defthing[datastar-cdn-map-url string?]{
 URL for the source map corresponding to @racket[datastar-cdn-url].
+}
+
+@defthing[datastar-rocket-cdn-url string?]{
+URL for the Datastar bundle with @link["https://data-star.dev/reference/rocket"]{Rocket} included. Use it instead of @racket[datastar-cdn-url], not alongside it.
+}
+
+@defthing[datastar-rocket-cdn-map-url string?]{
+URL for the source map corresponding to @racket[datastar-rocket-cdn-url].
 }
 
 @section[#:tag "attributes"]{Attributes}
@@ -228,6 +237,14 @@ Generates a @link["https://data-star.dev/reference/attributes#data-json-signals"
 
 @examples[#:eval ev #:label #f
 `(pre (,(data-json-signals #:include "/^user/" #:terse? #t)))
+]
+}
+
+@defproc[(data-nonce [nonce non-empty-string?]) list?]{
+Generates a @tt{data-nonce} attribute that enables Datastar's @link["https://data-star.dev/reference/security#csp-mode"]{CSP mode}. Put it on the @tt{html} element. The value must match the nonce in the page's CSP @tt{script-src} directive.
+
+@examples[#:eval ev #:label #f
+`(html (,(data-nonce "r4nd0m")) (head) (body))
 ]
 }
 
@@ -759,6 +776,28 @@ Like @racket[get], but returns a @link["https://data-star.dev/reference/actions#
                  [#:request-cancellation request-cancellation (or/c 'auto 'cleanup 'disabled string?)])
             string?]{
 Like @racket[get], but returns a @link["https://data-star.dev/reference/actions#delete"]{Datastar @tt{@"@"delete} action} string that sends a DELETE request. See @link["https://data-star.dev/reference/actions#get"]{Datastar @tt{@"@"get} action} for shared options.
+}
+
+@defproc[(query [url string?]
+                [#:content-type content-type (or/c 'json 'form)]
+                [#:filter-signals-include filter-signals-include string?]
+                [#:filter-signals-exclude filter-signals-exclude string?]
+                [#:selector selector string?]
+                [#:headers headers hash?]
+                [#:open-when-hidden? open-when-hidden? boolean?]
+                [#:payload payload string?]
+                [#:retry retry (or/c 'auto 'error 'always 'never)]
+                [#:retry-interval retry-interval exact-nonnegative-integer?]
+                [#:retry-scaler retry-scaler number?]
+                [#:retry-max-wait retry-max-wait exact-nonnegative-integer?]
+                [#:retry-max-count retry-max-count exact-nonnegative-integer?]
+                [#:request-cancellation request-cancellation (or/c 'auto 'cleanup 'disabled string?)])
+           string?]{
+Like @racket[get], but returns a @link["https://data-star.dev/reference/actions#query"]{Datastar @tt{@"@"query} action} string that sends a QUERY request with signals in the request body. See @link["https://data-star.dev/reference/actions#get"]{Datastar @tt{@"@"get} action} for shared options.
+
+@examples[#:eval ev #:label #f
+(query "/search")
+]
 }
 
 @subsection[#:tag "pro-actions"]{Pro Actions}

@@ -47,7 +47,7 @@
         (system*
           (find-executable-path "go")
           "run"
-          "github.com/starfederation/datastar/sdk/tests/cmd/datastar-sdk-tests@e24f04d43ca4445d662b4a035e5bfe9ed68de57c"))
+          "github.com/starfederation/datastar/sdk/tests/cmd/datastar-sdk-tests@fb03989a5fbb5584d15198e1a4bac151a848ef08"))
       (set! test-success? test-result)
       (if test-result
           (printf "✓ SDK tests passed!~n")

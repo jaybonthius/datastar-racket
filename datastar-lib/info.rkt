@@ -9,7 +9,7 @@
 
 (define pkg-desc "Datastar SDK for Racket")
 
-(define version "0.4")
+(define version "0.5")
 
 (define pkg-authors '("Jay Bonthius"))
 

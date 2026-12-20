@@ -35,7 +35,8 @@
       (check-false (find-header resp "datastar-selector"))
       (check-false (find-header resp "datastar-mode"))
       (check-false (find-header resp "datastar-namespace"))
-      (check-false (find-header resp "datastar-use-view-transition")))
+      (check-false (find-header resp "datastar-use-view-transition"))
+      (check-false (find-header resp "datastar-view-transition-selector")))
 
     (test-case "response/datastar-elements with options"
       (define resp
@@ -44,6 +45,7 @@
                                     #:mode 'inner
                                     #:namespace 'svg
                                     #:use-view-transitions? #t
+                                    #:view-transition-selector "#main"
                                     #:status 202
                                     #:headers (hash "X-Test" "yes")))
       (check-equal? (response-code resp) 202)
@@ -51,7 +53,24 @@
       (check-equal? (find-header resp "datastar-mode") "inner")
       (check-equal? (find-header resp "datastar-namespace") "svg")
       (check-equal? (find-header resp "datastar-use-view-transition") "true")
+      (check-equal? (find-header resp "datastar-view-transition-selector") "#main")
       (check-equal? (find-header resp "x-test") "yes"))
+
+    (test-case "response/datastar-elements view-transition-selector requires enabled view transitions and a non-empty selector"
+      (check-false (find-header (response/datastar-elements "<div/>"
+                                                            #:view-transition-selector "#main")
+                                "datastar-view-transition-selector"))
+      (check-false (find-header (response/datastar-elements "<div/>"
+                                                            #:use-view-transitions? #t
+                                                            #:view-transition-selector "")
+                                "datastar-view-transition-selector")))
+
+    (test-case "response/datastar-elements/xexprs passes view-transition-selector"
+      (define resp
+        (response/datastar-elements/xexprs '(main ((id "main")) "hi")
+                                           #:use-view-transitions? #t
+                                           #:view-transition-selector "#main"))
+      (check-equal? (find-header resp "datastar-view-transition-selector") "#main"))
 
     (test-case "response/datastar-elements explicit serializer defaults are omitted"
       (define resp
@@ -121,6 +140,8 @@
       (check-exn exn:fail:contract? (lambda () (response/datastar-elements "<div/>" #:selector #f)))
       (check-exn exn:fail:contract? (lambda () (response/datastar-elements "<div/>" #:mode #f)))
       (check-exn exn:fail:contract? (lambda () (response/datastar-elements "<div/>" #:namespace #f)))
+      (check-exn exn:fail:contract?
+                 (lambda () (response/datastar-elements "<div/>" #:view-transition-selector #f)))
       (check-exn exn:fail:contract? (lambda () (response/datastar-elements "<div/>" #:headers #f)))
       (check-exn exn:fail:contract? (lambda () (response/datastar-elements "<div/>" #:headers '())))
       (check-exn exn:fail:contract? (lambda () (response/datastar-signals (hash 'x 1) #:headers #f)))

@@ -27,6 +27,9 @@
     (test-case "put basic"
       (check-equal? (put "/update") "@put('/update')"))
 
+    (test-case "query basic"
+      (check-equal? (query "/search") "@query('/search')"))
+
     (test-case "post with formatted url"
       (check-equal? (post (format "/todo/delete/~a" 42)) "@post('/todo/delete/42')"))
 
@@ -75,12 +78,14 @@
                           (post "/submit" #:retry 'never)
                           (put "/update" #:retry 'never)
                           (patch "/data" #:retry 'never)
-                          (delete "/item" #:retry 'never))]
+                          (delete "/item" #:retry 'never)
+                          (query "/search" #:retry 'never))]
             [expected (list "@get('/events', {retry: 'never'})"
                             "@post('/submit', {retry: 'never'})"
                             "@put('/update', {retry: 'never'})"
                             "@patch('/data', {retry: 'never'})"
-                            "@delete('/item', {retry: 'never'})")])
+                            "@delete('/item', {retry: 'never'})"
+                            "@query('/search', {retry: 'never'})")])
         (check-equal? actual expected)))
 
     (test-case "open-when-hidden true for all backend methods"
@@ -88,12 +93,14 @@
                           (post "/submit" #:open-when-hidden? #t)
                           (put "/update" #:open-when-hidden? #t)
                           (patch "/data" #:open-when-hidden? #t)
-                          (delete "/item" #:open-when-hidden? #t))]
+                          (delete "/item" #:open-when-hidden? #t)
+                          (query "/search" #:open-when-hidden? #t))]
             [expected (list "@get('/events', {openWhenHidden: true})"
                             "@post('/submit', {openWhenHidden: true})"
                             "@put('/update', {openWhenHidden: true})"
                             "@patch('/data', {openWhenHidden: true})"
-                            "@delete('/item', {openWhenHidden: true})")])
+                            "@delete('/item', {openWhenHidden: true})"
+                            "@query('/search', {openWhenHidden: true})")])
         (check-equal? actual expected)))
 
     (test-case "open-when-hidden false for all backend methods"
@@ -101,12 +108,14 @@
                           (post "/submit" #:open-when-hidden? #f)
                           (put "/update" #:open-when-hidden? #f)
                           (patch "/data" #:open-when-hidden? #f)
-                          (delete "/item" #:open-when-hidden? #f))]
+                          (delete "/item" #:open-when-hidden? #f)
+                          (query "/search" #:open-when-hidden? #f))]
             [expected (list "@get('/events', {openWhenHidden: false})"
                             "@post('/submit', {openWhenHidden: false})"
                             "@put('/update', {openWhenHidden: false})"
                             "@patch('/data', {openWhenHidden: false})"
-                            "@delete('/item', {openWhenHidden: false})")])
+                            "@delete('/item', {openWhenHidden: false})"
+                            "@query('/search', {openWhenHidden: false})")])
         (check-equal? actual expected)))
 
     ;; payload ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -238,7 +247,8 @@
       (check-exn exn:fail:contract? (lambda () (post 123)))
       (check-exn exn:fail:contract? (lambda () (put 123)))
       (check-exn exn:fail:contract? (lambda () (patch 123)))
-      (check-exn exn:fail:contract? (lambda () (delete 123))))
+      (check-exn exn:fail:contract? (lambda () (delete 123)))
+      (check-exn exn:fail:contract? (lambda () (query 123))))
 
     ;; peek ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
@@ -553,6 +563,13 @@
       (check-equal? (data-ignore-morph) '(data-ignore-morph ""))
       (check-equal? (xexpr->string `(div (,(data-ignore-morph)) "keep"))
                     "<div data-ignore-morph=\"\">keep</div>"))
+
+    (test-case "data-nonce"
+      (check-equal? (data-nonce "abc123") '(data-nonce "abc123"))
+      (check-equal? (xexpr->string `(html (,(data-nonce "abc123"))))
+                    "<html data-nonce=\"abc123\"></html>")
+      (check-exn exn:fail:contract? (lambda () (data-nonce "")))
+      (check-exn exn:fail:contract? (lambda () (data-nonce 'abc))))
 
     (test-case "data-view-transition basic"
       (check-equal? (data-view-transition "$foo") '(data-view-transition "$foo"))
@@ -1585,18 +1602,15 @@
 (define constants-tests
   (test-suite "constants"
 
-    (test-case "Datastar version is stable v1.0.2"
-      (check-equal? datastar-version "v1.0.2"))
+    (test-case "Datastar version is stable v1.0.5"
+      (check-equal? datastar-version "v1.0.5"))
 
-    (test-case "CDN URLs contain version"
-      (check-true (string-contains? datastar-cdn-url datastar-version))
-      (check-true (string-contains? datastar-cdn-map-url datastar-version))
-      (check-true (string-contains? datastar-cdn-url "@v1.0.2/"))
-      (check-true (string-contains? datastar-cdn-map-url "@v1.0.2/")))
-
-    (test-case "CDN URLs have correct suffix"
-      (check-true (string-suffix? datastar-cdn-url "/bundles/datastar.js"))
-      (check-true (string-suffix? datastar-cdn-map-url "/bundles/datastar.js.map")))))
+    (test-case "CDN URLs"
+      (define base "https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/")
+      (check-equal? datastar-cdn-url (string-append base "datastar.js"))
+      (check-equal? datastar-cdn-map-url (string-append base "datastar.js.map"))
+      (check-equal? datastar-rocket-cdn-url (string-append base "datastar-rocket.js"))
+      (check-equal? datastar-rocket-cdn-map-url (string-append base "datastar-rocket.js.map")))))
 
 (define sugar-tests
   (test-suite "sugar"

@@ -22,6 +22,7 @@
            [data-indicator
             (->* [(or/c symbol? string?)] [#:case case-style/c] (list/c symbol? string?))]
            [data-ignore-morph (-> (list/c symbol? string?))]
+           [data-nonce (-> non-empty-string? (list/c symbol? string?))]
            [data-view-transition (-> string? (list/c symbol? string?))]
            [data-custom-validity (-> string? (list/c symbol? string?))]
            [data-replace-url (-> string? (list/c symbol? string?))]
@@ -334,6 +335,9 @@
 
 (define (data-ignore-morph)
   (xattr "data-ignore-morph" ""))
+
+(define (data-nonce nonce)
+  (xattr "data-nonce" nonce))
 
 (define (data-view-transition expression)
   (xattr "data-view-transition" expression))

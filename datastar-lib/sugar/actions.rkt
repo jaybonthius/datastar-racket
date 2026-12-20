@@ -91,6 +91,22 @@
                   #:retry-max-count exact-nonnegative-integer?
                   #:request-cancellation (or/c 'auto 'cleanup 'disabled string?)]
                  string?)]
+           [query
+            (->* [string?]
+                 [#:content-type (or/c 'json 'form)
+                  #:filter-signals-include string?
+                  #:filter-signals-exclude string?
+                  #:selector string?
+                  #:headers hash?
+                  #:open-when-hidden? boolean?
+                  #:payload string?
+                  #:retry (or/c 'auto 'error 'always 'never)
+                  #:retry-interval exact-nonnegative-integer?
+                  #:retry-scaler number?
+                  #:retry-max-wait exact-nonnegative-integer?
+                  #:retry-max-count exact-nonnegative-integer?
+                  #:request-cancellation (or/c 'auto 'cleanup 'disabled string?)]
+                 string?)]
            [clipboard (->* [string?] [#:base64? boolean?] string?)]
            [fit
             (->* [string? number? number? number? number?]
@@ -227,6 +243,7 @@
 (define-action-method put "put")
 (define-action-method patch "patch")
 (define-action-method delete "delete")
+(define-action-method query "query")
 
 ;; signal actions ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

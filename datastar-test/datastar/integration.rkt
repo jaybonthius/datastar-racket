@@ -332,3 +332,21 @@
   (close-input-port in)
   (http-conn-close! conn)
   (stop))
+
+;; QUERY requests carry signals in the body ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(test-case "read-signals reads the body of a QUERY request"
+  (define (handler req)
+    (response/datastar-signals (read-signals req)))
+  (define-values (port stop) (start-test-server! handler))
+  (define conn (http-conn-open "127.0.0.1" #:port port))
+  (define-values (status _headers in)
+    (http-conn-sendrecv! conn
+                         "/"
+                         #:method "QUERY"
+                         #:headers '("Content-Type: application/json")
+                         #:data "{\"q\":\"rocket\"}"))
+  (check-regexp-match #rx"200" status)
+  (check-equal? (port->string in) "{\"q\":\"rocket\"}")
+  (http-conn-close! conn)
+  (stop))

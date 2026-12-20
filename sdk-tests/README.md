@@ -1,6 +1,6 @@
 # Datastar SDK Tests for Racket
 
-Tests the Racket Datastar implementation against the official v1.0.2 SDK test suite from https://github.com/starfederation/datastar/tree/v1.0.2/sdk/tests.
+Tests the Racket Datastar implementation against the official v1.0.5 SDK test suite from https://github.com/starfederation/datastar/tree/v1.0.5/sdk/tests.
 
 ## Files
 

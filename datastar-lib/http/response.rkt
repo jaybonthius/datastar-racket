@@ -20,6 +20,7 @@
                               #:mode element-patch-mode/c
                               #:namespace element-namespace/c
                               #:use-view-transitions? boolean?
+                              #:view-transition-selector string?
                               #:status exact-positive-integer?
                               #:headers extra-headers/c]
                              response?)]
@@ -29,6 +30,7 @@
                               #:mode element-patch-mode/c
                               #:namespace element-namespace/c
                               #:use-view-transitions? boolean?
+                              #:view-transition-selector string?
                               #:status exact-positive-integer?
                               #:headers extra-headers/c]
                              response?)]
@@ -89,6 +91,7 @@
                                     #:namespace [namespace default-element-namespace]
                                     #:use-view-transitions?
                                     [use-view-transitions? default-elements-use-view-transitions]
+                                    #:view-transition-selector [view-transition-selector #f]
                                     #:status [status 200]
                                     #:headers [headers #f])
   (define datastar-headers
@@ -99,7 +102,11 @@
                   (and (not (eq? namespace default-element-namespace))
                        (->header "datastar-namespace" (symbol->string namespace)))
                   (and (not (eq? use-view-transitions? default-elements-use-view-transitions))
-                       (->header "datastar-use-view-transition" (js-bool use-view-transitions?))))))
+                       (->header "datastar-use-view-transition" (js-bool use-view-transitions?)))
+                  (and use-view-transitions?
+                       view-transition-selector
+                       (not (string=? view-transition-selector ""))
+                       (->header "datastar-view-transition-selector" view-transition-selector)))))
   (make-datastar-response "text/html" elements datastar-headers #:status status #:headers headers))
 
 (define (response/datastar-elements/xexprs xexpr-or-xexprs
@@ -108,6 +115,7 @@
                                            #:namespace [namespace default-element-namespace]
                                            #:use-view-transitions?
                                            [use-view-transitions? default-elements-use-view-transitions]
+                                           #:view-transition-selector [view-transition-selector #f]
                                            #:status [status 200]
                                            #:headers [headers #f])
   (response/datastar-elements (xexpr-or-xexprs->html xexpr-or-xexprs)
@@ -115,6 +123,7 @@
                               #:mode mode
                               #:namespace namespace
                               #:use-view-transitions? use-view-transitions?
+                              #:view-transition-selector view-transition-selector
                               #:status status
                               #:headers headers))
 
